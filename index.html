@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hoja de comidas</title>
+  <meta name="robots" content="noindex">
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #1d2330;
+      --muted: #5b6476;
+      --border: #d5d9e1;
+      --accent: #2f6fed;
+      --accent-text: #ffffff;
+      --focus: rgba(47, 111, 237, 0.25);
+      --error: #c62828;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #12151b;
+        --card: #1b2029;
+        --text: #e7eaf0;
+        --muted: #9aa3b5;
+        --border: #333a47;
+        --accent: #5b8ff5;
+        --accent-text: #0d1117;
+        --focus: rgba(91, 143, 245, 0.35);
+        --error: #ff8a80;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    main {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px 28px;
+    }
+    h1 { margin: 0 0 4px; font-size: 1.6rem; }
+    h2 { margin: 8px 0 4px; font-size: 1.1rem; }
+    p.lead { margin: 0 0 24px; color: var(--muted); }
+
+    label.field { display: block; font-weight: 600; margin: 0 0 6px; }
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      margin: 0 0 18px;
+      font: inherit;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--focus);
+    }
+
+    /* Meal grid: one row per day, one toggle per meal */
+    .day {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+    }
+    .day:last-of-type { border-bottom: 1px solid var(--border); }
+    .day-name { width: 96px; font-weight: 600; }
+    .meals { display: flex; flex-wrap: wrap; gap: 8px; }
+    .meal { position: relative; }
+    .meal input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .meal span {
+      display: inline-block;
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .meal input:checked + span {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+    .meal input:checked + span::before { content: "\2715\00a0"; }
+    .meal input:focus-visible + span { box-shadow: 0 0 0 3px var(--focus); }
+
+    .error { color: var(--error); font-weight: 600; margin: 12px 0 0; }
+    button {
+      width: 100%;
+      margin-top: 24px;
+      padding: 12px;
+      font: inherit;
+      font-weight: 600;
+      color: var(--accent-text);
+      background: var(--accent);
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.08); }
+    button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    /* Honeypot: hidden from people, filled in by bots, which FormSubmit then ignores. */
+    .hp { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Hoja de comidas</h1>
+    <p class="lead">Escribe tu nombre, marca las comidas y pulsa Enviar.</p>
+
+    <!--
+      Submissions go to the address in the form's action below.
+      The first submission sends you an activation email from FormSubmit; click "Activate Form".
+      FormSubmit then gives you a random string you can put in place of your address,
+      so your email isn't visible in this page's source.
+    -->
+    <form id="hoja" action="https://formsubmit.co/jefedeclase@gmail.com" method="POST">
+      <!-- FormSubmit settings. The captcha is on by default; don't add a "_captcha" field. -->
+      <input type="hidden" name="_subject" value="Hoja de comidas">
+      <input type="hidden" name="_template" value="table">
+      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <label class="field" for="nombre">Nombre y apellidos</label>
+      <input id="nombre" name="Nombre" type="text" autocomplete="name" maxlength="120" required>
+
+      <h2>Comidas</h2>
+      <!-- Each ticked meal arrives in the email as e.g. "Viernes-Comida: X". Unticked meals are left out. -->
+      <div class="day" role="group" aria-labelledby="d-vie">
+        <span class="day-name" id="d-vie">Viernes</span>
+        <div class="meals">
+          <label class="meal"><input type="checkbox" name="Viernes-Comida" value="X"><span>Comida</span></label>
+          <label class="meal"><input type="checkbox" name="Viernes-Cena" value="X"><span>Cena</span></label>
+        </div>
+      </div>
+      <div class="day" role="group" aria-labelledby="d-sab">
+        <span class="day-name" id="d-sab">Sábado</span>
+        <div class="meals">
+          <label class="meal"><input type="checkbox" name="Sábado-Desayuno" value="X"><span>Desayuno</span></label>
+          <label class="meal"><input type="checkbox" name="Sábado-Comida" value="X"><span>Comida</span></label>
+          <label class="meal"><input type="checkbox" name="Sábado-Cena" value="X"><span>Cena</span></label>
+        </div>
+      </div>
+      <div class="day" role="group" aria-labelledby="d-dom">
+        <span class="day-name" id="d-dom">Domingo</span>
+        <div class="meals">
+          <label class="meal"><input type="checkbox" name="Domingo-Desayuno" value="X"><span>Desayuno</span></label>
+          <label class="meal"><input type="checkbox" name="Domingo-Comida" value="X"><span>Comida</span></label>
+          <label class="meal"><input type="checkbox" name="Domingo-Cena" value="X"><span>Cena</span></label>
+        </div>
+      </div>
+      <div class="day" role="group" aria-labelledby="d-lun">
+        <span class="day-name" id="d-lun">Lunes</span>
+        <div class="meals">
+          <label class="meal"><input type="checkbox" name="Lunes-Cena" value="X"><span>Cena</span></label>
+        </div>
+      </div>
+      <div class="day" role="group" aria-labelledby="d-mar">
+        <span class="day-name" id="d-mar">Martes</span>
+        <div class="meals">
+          <label class="meal"><input type="checkbox" name="Martes-Cena" value="X"><span>Cena</span></label>
+        </div>
+      </div>
+      <div class="day" role="group" aria-labelledby="d-mie">
+        <span class="day-name" id="d-mie">Miércoles</span>
+        <div class="meals">
+          <label class="meal"><input type="checkbox" name="Miércoles-Cena" value="X"><span>Cena</span></label>
+        </div>
+      </div>
+      <div class="day" role="group" aria-labelledby="d-jue">
+        <span class="day-name" id="d-jue">Jueves</span>
+        <div class="meals">
+          <label class="meal"><input type="checkbox" name="Jueves-Cena" value="X"><span>Cena</span></label>
+        </div>
+      </div>
+
+      <p class="error" id="error" role="alert" hidden>Marca al menos una comida.</p>
+      <button type="submit">Enviar</button>
+    </form>
+  </main>
+
+  <script>
+    var form = document.getElementById('hoja');
+    var error = document.getElementById('error');
+
+    // After the captcha, send people to thanks.html next to this page, wherever it's hosted.
+    // (Without JavaScript, FormSubmit shows its own thank-you page instead.)
+    var next = document.createElement('input');
+    next.type = 'hidden';
+    next.name = '_next';
+    next.value = new URL('thanks.html', location.href).href;
+    form.appendChild(next);
+
+    form.addEventListener('change', function () { error.hidden = true; });
+
+    form.addEventListener('submit', function (e) {
+      // Require at least one meal.
+      if (!form.querySelector('.meal input:checked')) {
+        e.preventDefault();
+        error.hidden = false;
+        return;
+      }
+      // Put who it is in the email subject, e.g. "Comidas: Ana García".
+      form.elements._subject.value = 'Comidas: ' + form.elements.Nombre.value.trim();
+    });
+  </script>
+</body>
+</html>
