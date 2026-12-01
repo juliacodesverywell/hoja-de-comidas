@@ -116,8 +116,9 @@
     }
     button:hover { filter: brightness(1.08); }
     button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-    /* Honeypot: hidden from people, filled in by bots, which FormSubmit then ignores. */
-    .hp { display: none; }
+    .h-captcha { margin-top: 20px; }
+    /* The captcha box is ~303px wide: give it room on narrow phones. */
+    @media (max-width: 420px) { main { padding: 24px 16px; } }
   </style>
 </head>
 <body>
@@ -126,16 +127,15 @@
     <p class="lead">Escribe tu nombre, marca las comidas y pulsa Enviar.</p>
 
     <!--
-      Submissions go to the address in the form's action below.
-      The first submission sends you an activation email from FormSubmit; click "Activate Form".
-      FormSubmit then gives you a random string you can put in place of your address,
-      so your email isn't visible in this page's source.
+      Submissions are emailed by Web3Forms (free, no server needed).
+      access_key comes from web3forms.com. It is public by design, so it is fine in this page.
+      redirect must be a full https:// address on this same site.
     -->
-    <form id="hoja" action="https://formsubmit.co/jefedeclase@gmail.com" method="POST">
-      <!-- FormSubmit settings. The captcha is on by default; don't add a "_captcha" field. -->
-      <input type="hidden" name="_subject" value="Hoja de comidas">
-      <input type="hidden" name="_template" value="table">
-      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <form id="hoja" action="https://api.web3forms.com/submit" method="POST">
+      <input type="hidden" name="access_key" value="YOUR_ACCESS_KEY_HERE">
+      <input type="hidden" name="subject" value="Hoja de comidas">
+      <input type="hidden" name="from_name" value="Hoja de comidas">
+      <input type="hidden" name="redirect" value="https://juliacodesverywell.github.io/hoja-de-comidas/thanks.html">
 
       <label class="field" for="nombre">Nombre y apellidos</label>
       <input id="nombre" name="Nombre" type="text" autocomplete="name" maxlength="120" required>
@@ -190,22 +190,23 @@
         </div>
       </div>
 
-      <p class="error" id="error" role="alert" hidden>Marca al menos una comida.</p>
+      <!-- hCaptcha, provided by Web3Forms (anti-spam). -->
+      <div class="h-captcha" data-captcha="true"></div>
+
+      <p class="error" id="error" role="alert" hidden></p>
       <button type="submit">Enviar</button>
     </form>
   </main>
 
+  <script src="https://web3forms.com/client/script.js" async defer></script>
   <script>
     var form = document.getElementById('hoja');
     var error = document.getElementById('error');
 
-    // After the captcha, send people to thanks.html next to this page, wherever it's hosted.
-    // (Without JavaScript, FormSubmit shows its own thank-you page instead.)
-    var next = document.createElement('input');
-    next.type = 'hidden';
-    next.name = '_next';
-    next.value = new URL('thanks.html', location.href).href;
-    form.appendChild(next);
+    function showError(message) {
+      error.textContent = message;
+      error.hidden = false;
+    }
 
     form.addEventListener('change', function () { error.hidden = true; });
 
@@ -213,11 +214,18 @@
       // Require at least one meal.
       if (!form.querySelector('.meal input:checked')) {
         e.preventDefault();
-        error.hidden = false;
+        showError('Marca al menos una comida.');
+        return;
+      }
+      // Require the captcha to be solved.
+      var captcha = form.querySelector('textarea[name="h-captcha-response"]');
+      if (captcha && !captcha.value) {
+        e.preventDefault();
+        showError('Completa el captcha antes de enviar.');
         return;
       }
       // Put who it is in the email subject, e.g. "Comidas: Ana García".
-      form.elements._subject.value = 'Comidas: ' + form.elements.Nombre.value.trim();
+      form.elements.subject.value = 'Comidas: ' + form.elements.Nombre.value.trim();
     });
   </script>
 </body>
